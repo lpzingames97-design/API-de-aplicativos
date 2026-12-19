@@ -1,0 +1,1 @@
+{"description":"API própria de loja de aplicativos: catálogo, busca, categorias, destaques, downloads, avaliações e atualização de apps.","engines":{"node":">=18"},"license":"MIT","main":"src/server.js","name":"loja-apps-api","scripts":{"start":"node src/server.js","test":"node test/test.js"},"type":"commonjs","version":"1.0.0"}

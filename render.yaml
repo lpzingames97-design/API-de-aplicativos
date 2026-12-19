@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: minha-loja-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_API_KEY
+        generateValue: true
