@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loja de Aplicativos</title>
+<meta name="description" content="Catálogo de aplicativos e jogos para baixar.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7f6; color: #14201a; }
+  header { background: #0b3d2e; color: #fff; padding: 28px 20px 22px; }
+  header .wrap { max-width: 1080px; margin: 0 auto; }
+  header h1 { font-size: 28px; letter-spacing: .2px; }
+  header p { opacity: .85; margin-top: 6px; font-size: 15px; }
+  .busca { max-width: 1080px; margin: 18px auto 0; padding: 0 20px; }
+  .busca input { width: 100%; padding: 14px 16px; border: 1px solid #d8ded9; border-radius: 12px; font-size: 16px; background: #fff; }
+  .categorias { max-width: 1080px; margin: 14px auto 0; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .categorias button { border: 1px solid #cfd8d1; background: #fff; color: #14201a; padding: 8px 14px; border-radius: 999px; font-size: 14px; cursor: pointer; }
+  .categorias button.ativa { background: #0b3d2e; color: #fff; border-color: #0b3d2e; }
+  main { max-width: 1080px; margin: 20px auto 40px; padding: 0 20px; }
+  h2 { font-size: 19px; margin: 22px 0 12px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e2e7e3; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .topo { display: flex; gap: 12px; align-items: center; }
+  .topo img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; background: #eef1ee; }
+  .nome { font-weight: 700; font-size: 16px; line-height: 1.25; }
+  .dev { color: #5b6b60; font-size: 13px; margin-top: 2px; }
+  .desc { color: #3c4a40; font-size: 14px; line-height: 1.45; flex: 1; }
+  .meta { display: flex; gap: 12px; color: #5b6b60; font-size: 13px; flex-wrap: wrap; }
+  .selo { align-self: flex-start; background: #fff3e0; color: #8a5a00; border: 1px solid #f0d9a8; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .baixar { display: block; text-align: center; background: #12805c; color: #fff; text-decoration: none; font-weight: 700; padding: 12px; border-radius: 12px; font-size: 15px; }
+  .baixar:active { background: #0b3d2e; }
+  .vazio, .erro { background: #fff; border: 1px solid #e2e7e3; border-radius: 16px; padding: 24px; text-align: center; color: #5b6b60; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 20px 36px; color: #5b6b60; font-size: 13px; line-height: 1.6; }
+  footer code { background: #e9edea; padding: 2px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Loja de Aplicativos</h1>
+    <p>Descubra e baixe aplicativos e jogos.</p>
+  </div>
+</header>
+
+<div class="busca">
+  <input id="busca" type="search" placeholder="Buscar aplicativo ou jogo..." aria-label="Buscar aplicativo ou jogo">
+</div>
+<nav class="categorias" id="categorias" aria-label="Categorias"></nav>
+
+<main id="conteudo">
+  <div class="vazio">Carregando catálogo...</div>
+</main>
+
+<footer>
+  Catálogo publicado pelo GitHub. O aplicativo da loja lê a lista em <code>apps.json</code> neste mesmo endereço.
+  Aplicativos marcados como <strong>Exemplo</strong> serão trocados pelos aplicativos reais.
+</footer>
+
+<script>
+(function () {
+  var conteudo = document.getElementById('conteudo');
+  var busca = document.getElementById('busca');
+  var navCategorias = document.getElementById('categorias');
+  var apps = [];
+  var categoriaAtual = 'Todas';
+
+  function escapar(texto) {
+    return String(texto == null ? '' : texto)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function formatarDownloads(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' mi';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace('.', ',') + ' mil';
+    return String(n);
+  }
+
+  function card(app) {
+    var selo = app.isExample ? '<span class="selo">Exemplo</span>' : '';
+    var nota = app.rating ? '★ ' + Number(app.rating).toFixed(1).replace('.', ',') : '';
+    var downloads = app.downloads ? formatarDownloads(app.downloads) + ' downloads' : '';
+    var tamanho = app.sizeMb ? app.sizeMb + ' MB' : '';
+    var meta = [nota, downloads, tamanho].filter(Boolean).join('<span>·</span>');
+    return '<article class="card">' +
+      '<div class="topo"><img src="' + escapar(app.iconUrl) + '" alt="" loading="lazy">' +
+      '<div><div class="nome">' + escapar(app.name) + '</div>' +
+      '<div class="dev">' + escapar(app.developer) + ' · ' + escapar(app.category) + '</div></div></div>' +
+      selo +
+      '<p class="desc">' + escapar(app.shortDescription || app.description || '') + '</p>' +
+      '<div class="meta">' + meta + '</div>' +
+      '<a class="baixar" href="' + escapar(app.apkUrl) + '">Baixar</a>' +
+      '</article>';
+  }
+
+  function renderizar() {
+    var termo = busca.value.trim().toLowerCase();
+    var filtrados = apps.filter(function (app) {
+      var naCategoria = categoriaAtual === 'Todas' || app.category === categoriaAtual;
+      var noTermo = !termo || (app.name + ' ' + app.developer + ' ' + app.category + ' ' + (app.shortDescription || '')).toLowerCase().indexOf(termo) !== -1;
+      return naCategoria && noTermo;
+    });
+
+    if (!filtrados.length) {
+      conteudo.innerHTML = '<div class="vazio">Nenhum aplicativo encontrado.</div>';
+      return;
+    }
+
+    var html = '';
+    if (!termo && categoriaAtual === 'Todas') {
+      var destaques = filtrados.filter(function (a) { return a.featured; });
+      if (destaques.length) {
+        html += '<h2>Destaques</h2><section class="grade">' + destaques.map(card).join('') + '</section>';
+      }
+      html += '<h2>Todos os aplicativos</h2>';
+    }
+    html += '<section class="grade">' + filtrados.map(card).join('') + '</section>';
+    conteudo.innerHTML = html;
+  }
+
+  function montarCategorias() {
+    var categorias = ['Todas'];
+    apps.forEach(function (app) {
+      if (app.category && categorias.indexOf(app.category) === -1) categorias.push(app.category);
+    });
+    navCategorias.innerHTML = categorias.map(function (cat) {
+      return '<button type="button" data-cat="' + escapar(cat) + '"' + (cat === categoriaAtual ? ' class="ativa"' : '') + '>' + escapar(cat) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(navCategorias.querySelectorAll('button'), function (botao) {
+      botao.addEventListener('click', function () {
+        categoriaAtual = botao.getAttribute('data-cat');
+        montarCategorias();
+        renderizar();
+      });
+    });
+  }
+
+  busca.addEventListener('input', renderizar);
+
+  fetch('apps.json', { cache: 'no-cache' })
+    .then(function (resposta) {
+      if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+      return resposta.json();
+    })
+    .then(function (dados) {
+      apps = Array.isArray(dados) ? dados : (dados.apps || []);
+      montarCategorias();
+      renderizar();
+    })
+    .catch(function () {
+      conteudo.innerHTML = '<div class="erro">Não foi possível carregar o catálogo agora. Tente recarregar a página.</div>';
+    });
+})();
+</script>
+</body>
+</html>
